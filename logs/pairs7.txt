@@ -1,0 +1,2 @@
+level m=7: k=29375 functions, 2 words/table, 8.629e+08 pair tests
+candidate pairs for level 8: 7087744   (max per A 1628)   0.3 s

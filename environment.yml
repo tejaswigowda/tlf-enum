@@ -1,0 +1,12 @@
+name: tlenum
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy>=2.0
+  - scipy>=1.11        # needs the HiGHS LP solver
+  - cuda-version=12.6
+  - cuda-nvcc          # CUDA compiler for pairs.cu
+  - cuda-cudart-dev    # CUDA runtime headers and libraries
+  - cxx-compiler       # host C++ compiler that matches nvcc
+  - cupy               # fallback GPU path

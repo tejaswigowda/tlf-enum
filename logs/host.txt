@@ -1,0 +1,4 @@
+host: 1 cores, 503 GB RAM; using 32 processes
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+numpy 2.5.5 scipy 1.17.1

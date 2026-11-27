@@ -1,0 +1,26 @@
+nohup: ignoring input
+host: 1 cores, 503 GB RAM; using 32 processes
+name, memory.total [MiB]
+NVIDIA A100-SXM4-80GB, 81920 MiB
+numpy 2.5.5 scipy 1.17.1
+
+=== 1/5 build levels 1-8 with realizations (~100 core-minutes / 32 cores)   (16:05:23)
+n=1: loaded 3 functions
+n=2: loaded 5 functions
+n=3: loaded 10 functions
+n=4: loaded 27 functions
+n=5: loaded 119 functions
+n=6: loaded 1113 functions
+n=7: loaded 29375 functions
+n=8: canonical 2,730,166  labelled positive 68,863,243,522  A000609 17,561,539,552,946  MATCH  468s  stages {'pairs': 7087744, 'stage2': 128810, 'stage3': 91328, 'stage3b': 1289878, 'stage4': 5951, 'lp': 2007903, 'stage5': 1214199, 'cert_new': 793704, 'cert_hit': 3563874}
+
+=== 2/5 GPU pair counter: compile, validate on level 7, run on level 8   (16:13:24)
+wrote pairs_in_7.bin: k=29,375 functions, 2 words per table
+wrote pairs_in_8.bin: k=2,730,166 functions, 4 words per table
+level m=7: k=29375 functions, 2 words/table, 8.629e+08 pair tests
+candidate pairs for level 8: 7087744   (max per A 1628)   0.3 s
+level-7 validation passed (7,087,744)
+level m=8: k=2730166 functions, 4 words/table, 7.454e+12 pair tests
+candidate pairs for level 9: 11017931200   (max per A 54792)   14.4 s
+
+=== 3/5 n = 9 stage rates from 10000 random A's   (16:14:27)

@@ -1,0 +1,6 @@
+__pycache__/
+level8.npz
+*.bin
+data/*.part-*
+pairs
+nohup.out
