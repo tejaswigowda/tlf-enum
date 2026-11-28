@@ -348,3 +348,24 @@ batch A[2718109,2730166): pairs 14132418  s2 55692 s3 29174 s3b 1287100 s4 198  
   verify_fail   0
   A000609(9) check:   144130531453121108 vs 144130531453121108  MATCH
   self-dual check:     17561539552946 vs A000609(8) = 17561539552946  MATCH
+re-solved 360999 oversized realizations (0 kept as given)
+level m=8: 2730166 functions, 4 words/table; A range [0,2730166) in 329 batches (329 already done)
+
+=== totals for level 8 -> 9 over 329 batches of 329 (1 s this session)
+  pairs         11017931200
+  s2            14739160
+  s3            11186623
+  s3b           441998304
+  s4            103937
+  cert_gpu      5967059990
+  cert_cpu      4002131198
+  lp_yes        525033460
+  lp_no         55678528
+  hard          0
+  canon         993061484
+  labelled      281814234754247
+  all           144130531453121108
+  selfdual_all  17561539552946
+  verify_fail   0
+  A000609(9) check:   144130531453121108 vs 144130531453121108  MATCH
+  self-dual check:     17561539552946 vs A000609(8) = 17561539552946  MATCH

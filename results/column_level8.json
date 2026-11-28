@@ -1,0 +1,34 @@
+{
+  "level": 8,
+  "canonical": 2730166,
+  "cascade": {
+    "count": 257,
+    "of": 2730166,
+    "percent": 0.009413347027250357,
+    "exhaustive": true,
+    "ci95_pp": null
+  },
+  "chain": {
+    "count": 26617,
+    "of": 2730166,
+    "percent": 0.9749224039856917,
+    "exhaustive": true,
+    "ci95_pp": null
+  },
+  "paper": {
+    "count": 19249,
+    "of": 2730166,
+    "percent": 0.7050487039982184,
+    "exhaustive": true,
+    "ci95_pp": null
+  },
+  "base_seconds": 167.23173236846924,
+  "ext": {
+    "count": 1826917,
+    "of": 2730166,
+    "percent": 66.91596774701611,
+    "exhaustive": true,
+    "ci95_pp": null
+  },
+  "ext_seconds": 3485.2548928260803
+}
