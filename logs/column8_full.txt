@@ -1,0 +1,39 @@
+nohup: ignoring input
+  base: 10,665/2,730,166 functions, 21s
+  base: 277,290/2,730,166 functions, 21s
+  base: 543,915/2,730,166 functions, 42s
+  base: 810,540/2,730,166 functions, 62s
+  base: 1,077,165/2,730,166 functions, 82s
+  base: 1,343,790/2,730,166 functions, 83s
+  base: 1,610,415/2,730,166 functions, 104s
+  base: 1,877,040/2,730,166 functions, 124s
+  base: 2,143,646/2,730,166 functions, 144s
+  base: 2,410,246/2,730,166 functions, 164s
+  base: 2,676,846/2,730,166 functions, 166s
+{
+ "cascade": {
+  "count": 257,
+  "of": 2730166,
+  "percent": 0.009413347027250357,
+  "exhaustive": true,
+  "ci95_pp": null
+ },
+ "chain": {
+  "count": 26617,
+  "of": 2730166,
+  "percent": 0.9749224039856917,
+  "exhaustive": true,
+  "ci95_pp": null
+ },
+ "paper": {
+  "count": 19249,
+  "of": 2730166,
+  "percent": 0.7050487039982184,
+  "exhaustive": true,
+  "ci95_pp": null
+ }
+}
+  ext: 10,665/2,730,166 functions, 425s
+  ext: 277,290/2,730,166 functions, 433s
+  ext: 543,915/2,730,166 functions, 862s
+  ext: 810,540/2,730,166 functions, 1290s
