@@ -29,9 +29,9 @@ Share of canonical functions each LP-free method recognizes:
 |---|---|---|---|---|
 | 7 | 129 | 3,634 | 3,207 | 27,834 (94.75%) |
 | 8 | 257 | 26,617 | 19,249 | 1,826,828 (66.91%) |
-| 9 | 513 | 213,590 | 116,113 | 244,885,593 (24.66%)* |
+| 9 | 513 | 213,590 | 116,113 | 244,885,598 (24.66%)* |
 
-\* Out of 993,061,473 functions: 11 more needed over 128-bit arithmetic in the midpoint candidates and are being resolved with the unbounded-integer Python reference (`resolve_overflow.py`). The unate-cascade counts are 2ⁿ + 1 at every n, as they must be.
+\* All 993,061,484 functions. For 11 of them the midpoint candidates exceed 128-bit arithmetic; `resolve_overflow.py` decided those with the unbounded-integer Python reference (5 recognised). The unate-cascade counts are 2ⁿ + 1 at every n, as they must be.
 
 The n = 8 extensions count was corrected from 1,826,917 to 1,826,828: the Python reference computed
 one midpoint in floating point (fixed in `mmlft3.py`). See

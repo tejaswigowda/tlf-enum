@@ -2,33 +2,33 @@ re-solved 546 oversized realizations (0 kept as given)
 level m=7: 29375 functions, 2 words/table; A range [0,29375) in 29 batches (0 already done)
 batch A[0,1024): pairs 35996  s2 2927 s3 865 s3b 13194 s4 509  cert 0+6919  lp 9623/1959  hard 0  vfail 0  canon 27118  0.0s
 batch A[1024,2048): pairs 412455  s2 4271 s3 5925 s3b 61812 s4 737  cert 6107+252953  lp 71323/9327  hard 0  vfail 0  canon 144068  0.1s
-batch A[2048,3072): pairs 369623  s2 4532 s3 6962 s3b 72443 s4 470  cert 174430+40138  lp 67401/3247  hard 0  vfail 0  canon 151808  0.1s
-batch A[3072,4096): pairs 434790  s2 4660 s3 6073 s3b 74446 s4 445  cert 217010+59101  lp 66969/6086  hard 0  vfail 0  canon 152593  0.1s
-batch A[4096,5120): pairs 270906  s2 4186 s3 3247 s3b 50523 s4 414  cert 106507+50484  lp 50757/4788  hard 0  vfail 0  canon 109127  0.1s
-batch A[5120,6144): pairs 283128  s2 4834 s3 2622 s3b 51528 s4 276  cert 41475+127561  lp 46238/8594  hard 0  vfail 0  canon 105498  0.1s
-batch A[6144,7168): pairs 313189  s2 4948 s3 2081 s3b 46888 s4 222  cert 70143+129612  lp 49418/9877  hard 0  vfail 0  canon 103557  0.1s
-batch A[7168,8192): pairs 395886  s2 5132 s3 4200 s3b 66376 s4 100  cert 177960+84966  lp 50497/6655  hard 0  vfail 0  canon 126305  0.1s
-batch A[8192,9216): pairs 290658  s2 4672 s3 3121 s3b 49173 s4 138  cert 85992+98702  lp 40256/8604  hard 0  vfail 0  canon 97360  0.1s
-batch A[9216,10240): pairs 362787  s2 5118 s3 4650 s3b 62818 s4 48  cert 219032+21444  lp 46838/2839  hard 0  vfail 0  canon 119472  0.1s
-batch A[10240,11264): pairs 317708  s2 4307 s3 3879 s3b 58177 s4 126  cert 147818+51784  lp 46933/4684  hard 0  vfail 0  canon 113422  0.1s
-batch A[11264,12288): pairs 370687  s2 5669 s3 4300 s3b 54977 s4 88  cert 142771+99942  lp 54956/7984  hard 0  vfail 0  canon 119990  0.1s
-batch A[12288,13312): pairs 320554  s2 4918 s3 4407 s3b 54758 s4 73  cert 145410+58971  lp 46275/5742  hard 0  vfail 0  canon 110431  0.1s
-batch A[13312,14336): pairs 363001  s2 4769 s3 4700 s3b 61357 s4 163  cert 113879+117227  lp 53178/7728  hard 0  vfail 0  canon 124167  0.1s
-batch A[14336,15360): pairs 444747  s2 5423 s3 4117 s3b 65663 s4 139  cert 250103+46021  lp 68261/5020  hard 0  vfail 0  canon 143603  0.1s
-batch A[15360,16384): pairs 224160  s2 4090 s3 4555 s3b 47749 s4 128  cert 76391+44340  lp 43212/3695  hard 0  vfail 0  canon 99734  0.0s
+batch A[2048,3072): pairs 369623  s2 4532 s3 6962 s3b 72443 s4 470  cert 173182+41324  lp 67401/3309  hard 0  vfail 0  canon 151808  0.1s
+batch A[3072,4096): pairs 434790  s2 4660 s3 6073 s3b 74446 s4 445  cert 213893+62251  lp 66969/6053  hard 0  vfail 0  canon 152593  0.1s
+batch A[4096,5120): pairs 270906  s2 4186 s3 3247 s3b 50523 s4 414  cert 100873+55933  lp 50757/4973  hard 0  vfail 0  canon 109127  0.1s
+batch A[5120,6144): pairs 283128  s2 4834 s3 2622 s3b 51528 s4 276  cert 34800+134006  lp 46238/8824  hard 0  vfail 0  canon 105498  0.1s
+batch A[6144,7168): pairs 313189  s2 4948 s3 2081 s3b 46888 s4 222  cert 73807+126017  lp 49418/9808  hard 0  vfail 0  canon 103557  0.1s
+batch A[7168,8192): pairs 395886  s2 5132 s3 4200 s3b 66376 s4 100  cert 177855+85157  lp 50497/6569  hard 0  vfail 0  canon 126305  0.1s
+batch A[8192,9216): pairs 290658  s2 4672 s3 3121 s3b 49173 s4 138  cert 85438+99152  lp 40256/8708  hard 0  vfail 0  canon 97360  0.1s
+batch A[9216,10240): pairs 362787  s2 5118 s3 4650 s3b 62818 s4 48  cert 217919+22482  lp 46838/2914  hard 0  vfail 0  canon 119472  0.1s
+batch A[10240,11264): pairs 317708  s2 4307 s3 3879 s3b 58177 s4 126  cert 150803+49045  lp 46933/4438  hard 0  vfail 0  canon 113422  0.1s
+batch A[11264,12288): pairs 370687  s2 5669 s3 4300 s3b 54977 s4 88  cert 141984+100595  lp 54956/8118  hard 0  vfail 0  canon 119990  0.1s
+batch A[12288,13312): pairs 320554  s2 4918 s3 4407 s3b 54758 s4 73  cert 148299+56173  lp 46275/5651  hard 0  vfail 0  canon 110431  0.1s
+batch A[13312,14336): pairs 363001  s2 4769 s3 4700 s3b 61357 s4 163  cert 115806+115321  lp 53178/7707  hard 0  vfail 0  canon 124167  0.1s
+batch A[14336,15360): pairs 444747  s2 5423 s3 4117 s3b 65663 s4 139  cert 254288+42010  lp 68261/4846  hard 0  vfail 0  canon 143603  0.1s
+batch A[15360,16384): pairs 224160  s2 4090 s3 4555 s3b 47749 s4 128  cert 76351+44357  lp 43212/3718  hard 0  vfail 0  canon 99734  0.0s
 batch A[16384,17408): pairs 84082  s2 3440 s3 649 s3b 25820 s4 511  cert 0+31055  lp 18800/3807  hard 0  vfail 0  canon 49220  0.0s
 batch A[17408,18432): pairs 71723  s2 3383 s3 1193 s3b 22463 s4 308  cert 18510+4966  lp 19879/1021  hard 0  vfail 0  canon 47226  0.0s
-batch A[18432,19456): pairs 85059  s2 3798 s3 842 s3b 24894 s4 185  cert 31313+3468  lp 19768/791  hard 0  vfail 0  canon 49487  0.0s
-batch A[19456,20480): pairs 155951  s2 4473 s3 1065 s3b 30903 s4 309  cert 34474+47602  lp 31309/5816  hard 0  vfail 0  canon 68059  0.0s
-batch A[20480,21504): pairs 228842  s2 4759 s3 2272 s3b 47705 s4 235  cert 91914+34541  lp 43951/3465  hard 0  vfail 0  canon 98922  0.0s
-batch A[21504,22528): pairs 271905  s2 5486 s3 3281 s3b 50907 s4 40  cert 135990+30363  lp 42286/3552  hard 0  vfail 0  canon 102000  0.0s
-batch A[22528,23552): pairs 196105  s2 4551 s3 1880 s3b 35305 s4 59  cert 80184+33545  lp 35169/5412  hard 0  vfail 0  canon 76964  0.0s
-batch A[23552,24576): pairs 124873  s2 3583 s3 851 s3b 30969 s4 43  cert 45613+16714  lp 24817/2283  hard 0  vfail 0  canon 60263  0.0s
+batch A[18432,19456): pairs 85059  s2 3798 s3 842 s3b 24894 s4 185  cert 31409+3393  lp 19768/770  hard 0  vfail 0  canon 49487  0.0s
+batch A[19456,20480): pairs 155951  s2 4473 s3 1065 s3b 30903 s4 309  cert 34637+47461  lp 31309/5794  hard 0  vfail 0  canon 68059  0.0s
+batch A[20480,21504): pairs 228842  s2 4759 s3 2272 s3b 47705 s4 235  cert 92848+33625  lp 43951/3447  hard 0  vfail 0  canon 98922  0.0s
+batch A[21504,22528): pairs 271905  s2 5486 s3 3281 s3b 50907 s4 40  cert 125822+39789  lp 42286/4294  hard 0  vfail 0  canon 102000  0.0s
+batch A[22528,23552): pairs 196105  s2 4551 s3 1880 s3b 35305 s4 59  cert 74232+38978  lp 35169/5931  hard 0  vfail 0  canon 76964  0.0s
+batch A[23552,24576): pairs 124873  s2 3583 s3 851 s3b 30969 s4 43  cert 47485+15015  lp 24817/2110  hard 0  vfail 0  canon 60263  0.0s
 batch A[24576,25600): pairs 109517  s2 3933 s3 1402 s3b 30676 s4 146  cert 33252+9951  lp 28808/1349  hard 0  vfail 0  canon 64965  0.0s
-batch A[25600,26624): pairs 137093  s2 4056 s3 2582 s3b 34717 s4 111  cert 53339+13836  lp 26853/1599  hard 0  vfail 0  canon 68319  0.0s
-batch A[26624,27648): pairs 121643  s2 3271 s3 2579 s3b 31700 s4 31  cert 27287+27253  lp 26569/2953  hard 0  vfail 0  canon 64150  0.0s
-batch A[27648,28672): pairs 179361  s2 3943 s3 2808 s3b 45913 s4 89  cert 64482+28834  lp 30466/2826  hard 0  vfail 0  canon 83219  0.0s
-batch A[28672,29375): pairs 111315  s2 2991 s3 1438 s3b 24043 s4 44  cert 54166+7119  lp 20603/911  hard 0  vfail 0  canon 49119  0.0s
+batch A[25600,26624): pairs 137093  s2 4056 s3 2582 s3b 34717 s4 111  cert 52476+14598  lp 26853/1700  hard 0  vfail 0  canon 68319  0.0s
+batch A[26624,27648): pairs 121643  s2 3271 s3 2579 s3b 31700 s4 31  cert 27572+26999  lp 26569/2922  hard 0  vfail 0  canon 64150  0.0s
+batch A[27648,28672): pairs 179361  s2 3943 s3 2808 s3b 45913 s4 89  cert 65293+28073  lp 30466/2776  hard 0  vfail 0  canon 83219  0.0s
+batch A[28672,29375): pairs 111315  s2 2991 s3 1438 s3b 24043 s4 44  cert 54801+6513  lp 20603/882  hard 0  vfail 0  canon 49119  0.0s
 
 === totals for level 7 -> 8 over 29 batches of 29 (2 s this session)
   pairs         7087744
@@ -36,10 +36,10 @@ batch A[28672,29375): pairs 111315  s2 2991 s3 1438 s3b 24043 s4 44  cert 54166+
   s3            88546
   s3b           1327897
   s4            6187
-  cert_gpu      2645552
-  cert_cpu      1579412
+  cert_gpu      2629742
+  cert_cpu      1594111
   lp_yes        1181413
-  lp_no         132614
+  lp_no         133725
   hard          0
   canon         2730166
   labelled      68863243522

@@ -5,9 +5,33 @@
   "cascade": 513,
   "chain": 213590,
   "paper": 116113,
-  "ext": 244885593,
-  "ext_tested": 993061473,
-  "overflow": 11,
+  "ext": 244885598,
+  "ext_tested": 993061484,
   "ext_percent": 24.6597,
-  "note": "11 functions exceeded 128-bit arithmetic in the E3 midpoint candidates; resolve with resolve_overflow.py"
+  "note": "heur.cpp counted 244,885,593 of 993,061,473; the 11 overflow functions were resolved exactly",
+  "overflow_resolved": {
+    "count": 11,
+    "recognised": 5,
+    "method": "resolve_overflow.py (mmlft3.py, unbounded integers)",
+    "indices": [
+      597077102,
+      686375875,
+      688189796,
+      720098260,
+      720542558,
+      721113801,
+      721114155,
+      775124082,
+      775124093,
+      851248749,
+      930049476
+    ],
+    "recognised_indices": [
+      597077102,
+      720098260,
+      775124082,
+      775124093,
+      851248749
+    ]
+  }
 }
