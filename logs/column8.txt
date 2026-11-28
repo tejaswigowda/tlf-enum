@@ -1,0 +1,55 @@
+nohup: ignoring input
+  base: 10,665/2,730,166 functions, 21s
+  base: 277,290/2,730,166 functions, 21s
+  base: 543,915/2,730,166 functions, 42s
+  base: 810,540/2,730,166 functions, 62s
+  base: 1,077,165/2,730,166 functions, 82s
+  base: 1,343,790/2,730,166 functions, 83s
+  base: 1,610,415/2,730,166 functions, 103s
+  base: 1,877,040/2,730,166 functions, 124s
+  base: 2,143,646/2,730,166 functions, 144s
+  base: 2,410,246/2,730,166 functions, 164s
+  base: 2,676,846/2,730,166 functions, 166s
+{
+ "cascade": {
+  "count": 257,
+  "of": 2730166,
+  "percent": 0.009413347027250357,
+  "exhaustive": true,
+  "ci95_pp": null
+ },
+ "chain": {
+  "count": 26617,
+  "of": 2730166,
+  "percent": 0.9749224039856917,
+  "exhaustive": true,
+  "ci95_pp": null
+ },
+ "paper": {
+  "count": 19249,
+  "of": 2730166,
+  "percent": 0.7050487039982184,
+  "exhaustive": true,
+  "ci95_pp": null
+ }
+}
+  ext: 391/100,000 functions, 15s
+  ext: 10,166/100,000 functions, 17s
+  ext: 19,941/100,000 functions, 32s
+  ext: 29,716/100,000 functions, 48s
+  ext: 39,491/100,000 functions, 63s
+  ext: 49,266/100,000 functions, 65s
+  ext: 59,041/100,000 functions, 80s
+  ext: 68,800/100,000 functions, 95s
+  ext: 78,550/100,000 functions, 110s
+  ext: 88,300/100,000 functions, 125s
+  ext: 98,050/100,000 functions, 129s
+{
+ "ext": {
+  "count": 67321,
+  "of": 100000,
+  "percent": 67.321,
+  "exhaustive": false,
+  "ci95_pp": 0.29071385476606376
+ }
+}
