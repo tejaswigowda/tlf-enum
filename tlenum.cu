@@ -193,8 +193,12 @@ static Level load_level_records(const char* parent, const char* rpath) {
     DIR* d = opendir(rpath); dirent* e;
     while ((e = readdir(d))) { std::string n = e->d_name; if (n.rfind("records_", 0) == 0 && n.size() > 4 && n.substr(n.size() - 4) == ".bin") files.push_back(std::string(rpath) + "/" + n); }
     closedir(d); std::sort(files.begin(), files.end());
-  } else files.push_back(rpath);
-  u64 tot = 0; for (auto& f : files) { struct stat s2; stat(f.c_str(), &s2); tot += s2.st_size / sizeof(RecW); }
+  } else if (stat(rpath, &st) == 0) files.push_back(rpath);
+  if (files.empty()) { fprintf(stderr, "no records found at %s (expected a directory of records_*.bin or one records file)\n", rpath); exit(1); }
+  u64 tot = 0; for (auto& f : files) { struct stat s2; if (stat(f.c_str(), &s2)) { perror(f.c_str()); exit(1); } tot += s2.st_size / sizeof(RecW); }
+  { int mm = P.m + 1, ww = mm >= 6 ? 1 << (mm - 6) : 1;
+    printf("level %d from %zu record files: %llu functions; needs about %.0f GB of memory (+%.0f GB with --index)\n", mm, files.size(), (unsigned long long)tot,
+           tot * (8.0 * ww + 8.0 * mm + 24.0) / 1e9, tot * (8.0 * ww + 4.0) / 1e9); fflush(stdout); }
   if (tot >= (1ULL << 32)) { fprintf(stderr, "too many records for 32-bit indices\n"); exit(1); }
   Level L; L.m = P.m + 1; L.Wl = L.m >= 6 ? 1 << (L.m - 6) : 1; L.k = (u32)tot;
   L.tabs.assign((size_t)L.k * L.Wl, 0); L.wts.resize((size_t)L.k * L.m); L.T.resize(L.k);
@@ -264,25 +268,23 @@ struct PairIndex {
     auto H = [&](u32 p) { double q = ones[p] / ksamp; return (q <= 0 || q >= 1) ? 0.0 : -(q * std::log2(q) + (1 - q) * std::log2(1 - q)); };
     perm.resize(N); for (u32 p = 0; p < N; p++) perm[p] = p;
     std::stable_sort(perm.begin(), perm.end(), [&](u32 x, u32 y) { return H(x) * forced[x] > H(y) * forced[y]; });
-    std::vector<u64> T((size_t)k * Wl);
-    #pragma omp parallel for schedule(static)
-    for (long long a = 0; a < (long long)k; a++) permute(tabs + (size_t)a * Wl, &T[(size_t)a * Wl]);
-    id.resize(k); for (u32 i = 0; i < k; i++) id[i] = i;
-    PSORT(id.begin(), id.end(), [&](u32 x, u32 y) { const u64* X = &T[(size_t)x * Wl]; const u64* Y = &T[(size_t)y * Wl];
-      for (int w = 0; w < Wl; w++) if (X[w] != Y[w]) return X[w] < Y[w]; return false; });
+    // one permuted copy, kept in original order; the sorted order lives in id[] (rows are read as P[id[r]])
     P.resize((size_t)k * Wl);
     #pragma omp parallel for schedule(static)
-    for (long long r = 0; r < (long long)k; r++) memcpy(&P[(size_t)r * Wl], &T[(size_t)id[r] * Wl], Wl * 8);
+    for (long long a = 0; a < (long long)k; a++) permute(tabs + (size_t)a * Wl, &P[(size_t)a * Wl]);
+    id.resize(k); for (u32 i = 0; i < k; i++) id[i] = i;
+    PSORT(id.begin(), id.end(), [&](u32 x, u32 y) { const u64* X = &P[(size_t)x * Wl]; const u64* Y = &P[(size_t)y * Wl];
+      for (int w = 0; w < Wl; w++) if (X[w] != Y[w]) return X[w] < Y[w]; return false; });
   }
   void dfs(u32 lo, u32 hi, u32 j, const u64* A, const u64* R, u32 a, std::vector<P2>& out) const {
     if (hi - lo <= leaf || j == N) {
-      for (u32 r = lo; r < hi; r++) { const u64* B = &P[(size_t)r * Wl]; u64 bad = 0;
+      for (u32 r = lo; r < hi; r++) { const u64* B = &P[(size_t)id[r] * Wl]; u64 bad = 0;
         for (int w = 0; w < Wl; w++) bad |= (B[w] & ~A[w]) | (R[w] & ~B[w]);
         if (!bad) out.push_back({a, id[r]}); }
       return;
     }
     u32 x = lo, y = hi;
-    while (x < y) { u32 mid = x + (y - x) / 2; if (pbit(&P[(size_t)mid * Wl], j)) y = mid; else x = mid + 1; }
+    while (x < y) { u32 mid = x + (y - x) / 2; if (pbit(&P[(size_t)id[mid] * Wl], j)) y = mid; else x = mid + 1; }
     if (pbit(R, j)) { if (x < hi) dfs(x, hi, j + 1, A, R, a, out); }
     else if (!pbit(A, j)) { if (lo < x) dfs(lo, x, j + 1, A, R, a, out); }
     else { if (lo < x) dfs(lo, x, j + 1, A, R, a, out); if (x < hi) dfs(x, hi, j + 1, A, R, a, out); }
