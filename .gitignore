@@ -10,3 +10,10 @@ tlenum_cpu
 run9/records_*.bin
 val6/
 val7/
+heur
+pairidx
+prof_*
+heur9/
+dist/
+*.tar.gz
+core*
