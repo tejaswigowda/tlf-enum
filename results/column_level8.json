@@ -22,13 +22,13 @@
     "exhaustive": true,
     "ci95_pp": null
   },
-  "base_seconds": 166.48507452011108,
+  "base_seconds": 167.23173236846924,
   "ext": {
-    "count": 67321,
-    "of": 100000,
-    "percent": 67.321,
-    "exhaustive": false,
-    "ci95_pp": 0.29071385476606376
+    "count": 1826917,
+    "of": 2730166,
+    "percent": 66.91596774701611,
+    "exhaustive": true,
+    "ci95_pp": null
   },
-  "ext_seconds": 131.66941666603088
+  "ext_seconds": 3485.2548928260803
 }

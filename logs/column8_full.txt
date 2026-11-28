@@ -37,3 +37,19 @@ nohup: ignoring input
   ext: 277,290/2,730,166 functions, 433s
   ext: 543,915/2,730,166 functions, 862s
   ext: 810,540/2,730,166 functions, 1290s
+  ext: 1,077,165/2,730,166 functions, 1715s
+  ext: 1,343,790/2,730,166 functions, 1732s
+  ext: 1,610,415/2,730,166 functions, 2156s
+  ext: 1,877,040/2,730,166 functions, 2580s
+  ext: 2,143,646/2,730,166 functions, 3003s
+  ext: 2,410,246/2,730,166 functions, 3417s
+  ext: 2,676,846/2,730,166 functions, 3452s
+{
+ "ext": {
+  "count": 1826917,
+  "of": 2730166,
+  "percent": 66.91596774701611,
+  "exhaustive": true,
+  "ci95_pp": null
+ }
+}
