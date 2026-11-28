@@ -1,0 +1,4 @@
+#params level=level6.tlv k=1113 range=0,1113 batch_pairs=33554432 counts=no
+#a0	a1	pairs	s2	s3	s3b	s4	cert_gpu	cert_cpu	lp_yes	lp_no	hard	canon	labelled	all	selfdual_all	verify_fail	seconds
+0	1024	36004	2780	1520	13164	709	0	6998	8964	1869	0	27137	60930935	7701241200	14404070	0	0.02
+1024	1113	3029	242	107	1102	23	489	211	764	91	0	2238	5360656	676829664	624064	0	0.00

@@ -1,0 +1,9 @@
+batches summed: 329; hard pairs resolved: 0 (0 threshold)
+  pairs         11,017,931,200
+  canon         993,061,484
+  labelled      281,814,234,754,247
+  all           144,130,531,453,121,108
+  selfdual_all  17,561,539,552,946
+  verify_fail   0
+  A000609(9) MATCH (expected 144,130,531,453,121,108)
+  self-dual vs A000609(8): MATCH

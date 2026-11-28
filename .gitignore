@@ -4,3 +4,9 @@ level8.npz
 data/*.part-*
 pairs
 nohup.out
+*.tlv
+tlenum
+tlenum_cpu
+run9/records_*.bin
+val6/
+val7/

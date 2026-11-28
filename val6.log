@@ -1,0 +1,22 @@
+level m=6: 1113 functions, 1 words/table; A range [0,1113) in 2 batches (0 already done)
+batch A[0,1024): pairs 36004  s2 2780 s3 1520 s3b 13164 s4 709  cert 0+6998  lp 8964/1869  hard 0  vfail 0  canon 27137  0.0s
+batch A[1024,1113): pairs 3029  s2 242 s3 107 s3b 1102 s4 23  cert 489+211  lp 764/91  hard 0  vfail 0  canon 2238  0.0s
+
+=== totals for level 6 -> 7 over 2 batches of 2 (0 s this session)
+  pairs         39033
+  s2            3022
+  s3            1627
+  s3b           14266
+  s4            732
+  cert_gpu      489
+  cert_cpu      7209
+  lp_yes        9728
+  lp_no         1960
+  hard          0
+  canon         29375
+  labelled      66291591
+  all           8378070864
+  selfdual_all  15028134
+  verify_fail   0
+  A000609(7) check:   8378070864 vs 8378070864  MATCH
+  self-dual check:     15028134 vs A000609(6) = 15028134  MATCH
