@@ -135,13 +135,15 @@ static void normv(const WV& W, I* n) {
   for (int v = 0; v < 16; v++) n[v] = (W.k >> v & 1) ? W.w[v] / g : 0;
 }
 
-static std::vector<WV> solve(const Fn& F, const Opt& o, const Cons& C) {
+// returns false where the Python reference raises Fail (no exceptions on this path: on older C++ runtimes every
+// throw takes a global unwinder lock, which serialised 32 threads)
+static bool solve(const Fn& F, const Opt& o, const Cons& C, std::vector<WV>& out) {
+  out.clear();
   if (leaf(F.c)) {
-    WV W; if (!leaf_weights(F.s, C, W)) throw Fail();
-    if (!ok(evalr(F, W.k, W.w))) throw Fail();
-    return {W};
-  }
-  std::vector<WV> out; std::vector<std::vector<I>> keys;
+    WV W; if (!leaf_weights(F.s, C, W)) return false;
+    if (!ok(evalr(F, W.k, W.w))) return false;
+    out.push_back(W); return true;
+  } std::vector<std::vector<I>> keys;
   int xs[16]; int nx = mml_all(F, xs); if (!o.ties) nx = 1;
   Fn A, B;
   for (int ix = 0; ix < nx; ix++) {
@@ -153,16 +155,16 @@ static std::vector<WV> solve(const Fn& F, const Opt& o, const Cons& C) {
     M sS = small.s, D = (M)(U & ~sS); int nU = pc(U);
     Cons Cbig = C;
     for (unsigned r = D; r; r &= r - 1) for (unsigned q = sS; q; q &= q - 1) Cbig.push_back({(uint8_t)__builtin_ctz(r), (uint8_t)__builtin_ctz(q)});
-    std::vector<WV> cands;
+    std::vector<WV> cands; bool failed = false;
     auto mk = [&](auto f) { WV W; W.k = U; for (int v = 0; v < 16; v++) W.w[v] = (U >> v & 1) ? f(v) : (I)0; return W; };
-    try {
+    do {
       int lb = leaf(big.c), ls = leaf(small.c);
       if (lb && ls) {
-        WV W; if (!leaf_weights(U, Cbig, W)) throw Fail();
+        WV W; if (!leaf_weights(U, Cbig, W)) { failed = true; break; }
         cands.push_back(W);
         if (o.scale && D) for (int k = 2; k <= nU + 1; k++) cands.push_back(mk([&](int v) { return (sS >> v & 1) ? (I)k : (I)1; }));
       } else if (lb) {
-        auto Lsm = solve(small, o, C);
+        std::vector<WV> Lsm; if (!solve(small, o, C, Lsm)) { failed = true; break; }
         for (auto& Ws : Lsm) {
           I m = 1; bool any = false;
           for (int v = 0; v < 16; v++) if (Ws.k >> v & 1) { if (!any || Ws.w[v] < m) m = Ws.w[v]; any = true; }
@@ -172,9 +174,9 @@ static std::vector<WV> solve(const Fn& F, const Opt& o, const Cons& C) {
           if (o.scale) for (int k = 3; k <= nU + 1; k++) cands.push_back(mk([&](int v) { return (sS >> v & 1) ? mul(k, Ws.w[v]) : (I)1; }));
         }
       } else if (ls) {
-        cands = solve(big, o, Cbig);
+        if (!solve(big, o, Cbig, cands)) { failed = true; break; }
       } else {
-        auto Lb = solve(big, o, Cbig); auto Ls = solve(small, o, C);
+        std::vector<WV> Lb, Ls; if (!solve(big, o, Cbig, Lb) || !solve(small, o, C, Ls)) { failed = true; break; }
         for (auto& Wb : Lb) for (auto& Ws : Ls) {
           if (same_dir(Ws, Wb, sS)) cands.push_back(Wb);
           else if (o.generous) {
@@ -210,7 +212,8 @@ static std::vector<WV> solve(const Fn& F, const Opt& o, const Cons& C) {
           }
         }
       }
-    } catch (Fail&) { cands.clear(); }
+    } while (0);
+    if (failed) cands.clear();
     if (o.chow) {
       M sF = F.s; int vs[16], k = 0; for (unsigned r = sF; r; r &= r - 1) vs[k++] = __builtin_ctz(r);
       I ch[16] = {0};
@@ -235,11 +238,11 @@ static std::vector<WV> solve(const Fn& F, const Opt& o, const Cons& C) {
     }
     if ((int)out.size() >= o.beam) break;
   }
-  if (out.empty()) throw Fail();
+  if (out.empty()) return false;
   if ((int)out.size() > o.beam) out.resize(o.beam);
-  return out;
+  return true;
 }
-static bool recognise(const Fn& F, const Opt& o) { try { solve(F, o, Cons()); return true; } catch (Fail&) { return false; } }
+static bool recognise(const Fn& F, const Opt& o) { std::vector<WV> r; return solve(F, o, Cons(), r); }
 
 static bool cascade(const std::vector<M>& F) {
   if (leaf(F)) return true;
