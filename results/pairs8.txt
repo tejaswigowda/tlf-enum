@@ -1,2 +1,0 @@
-level m=8: k=2730166 functions, 4 words/table, 7.454e+12 pair tests
-candidate pairs for level 9: 11017931200   (max per A 54792)   14.4 s
