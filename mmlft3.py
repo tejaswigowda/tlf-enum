@@ -109,7 +109,8 @@ def solve(F, o, C=()):
                             if o.segment:   # points on the segment between the two vectors (rescaled)
                                 sb, ss = sum(Wb[v] for v in sS), sum(Ws[v] for v in sS)
                                 for lam in (Fraction(1,3), Fraction(1,2), Fraction(2,3)):
-                                    W = {v: lam * Wb[v] * ss + (1 - lam) * Ws.get(v, Wb[v] * ss / sb) * sb for v in U}
+                                    # exact Fraction (was a float, Wb[v]*ss/sb: rounding changed 89 results at n = 8)
+                                    W = {v: lam * Wb[v] * ss + (1 - lam) * Ws.get(v, Fraction(Wb[v] * ss, sb)) * sb for v in U}
                                     den = 1
                                     for q in W.values(): den = den * Fraction(q).denominator
                                     cands.append({v: int(Fraction(q) * den) for v, q in W.items()})

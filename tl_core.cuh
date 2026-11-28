@@ -25,7 +25,7 @@ struct Rec { u32 a, b; i64 T; i64 w[MAXV]; };
 struct Cert { u64 t[MAXFW]; u64 z[MAXFW]; };   // true-point set, false-point set
 
 enum { C_PAIRS, C_S2, C_S3, C_S3B, C_S4, C_CERT_GPU, C_CERT_CPU, C_LPYES, C_LPNO, C_HARD,
-       C_CANON, C_LAB, C_ALL, C_SD, C_VFAIL, C_NC };
+       C_CANON, C_LAB, C_ALL, C_SD, C_VFAIL, C_RCACHE, C_NC };
 
 // ---------------------------------------------------------------- shared device/host helpers
 HD inline int ctz32(u32 x) {

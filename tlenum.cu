@@ -17,6 +17,9 @@
 //   6  exact LP (dual phase-I simplex): integer weights or an equal-mass domination certificate,
 //      both verified exactly; anything that fails verification goes to hard_pairs.tsv
 // Every accepted F is re-verified on all 2^(m+1) points with integer arithmetic before counting.
+#include <array>
+#include <cerrno>
+#include <cstring>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -44,7 +47,7 @@
 
 #include "tl_core.cuh"
 static const char* CNAMES[C_NC] = {"pairs", "s2", "s3", "s3b", "s4", "cert_gpu", "cert_cpu", "lp_yes", "lp_no", "hard",
-                                   "canon", "labelled", "all", "selfdual_all", "verify_fail"};
+                                   "canon", "labelled", "all", "selfdual_all", "verify_fail", "pool"};
 
 // ---------------------------------------------------------------- exact LP (host)
 static bool cf_rational(double x, long long maxden, long long& p, long long& q) {   // limit_denominator
@@ -166,16 +169,76 @@ static void req_mask(const u64* A, int m, u64* R, int Wl) {
   for (int i = 0; i < m; i++) for (u32 p = 0; p < N; p++) if (!((p >> i) & 1u) && tbit(A, p)) { u32 q = p | (1u << i); R[q >> 6] |= 1ULL << (q & 63); }
 }
 
+
+// ---------------------------------------------------------------- indexed pair generation (P4): implicit trie over the level
+// The tables are sorted under a bit permutation; for each A the B's with R(A) <= B <= A are found by a DFS that
+// descends only into the branches the constraints allow. Work grows with the pairs found, not with the level size.
+struct PairIndex {
+  int Wl = 0; u32 k = 0, N = 0, leaf = 32; std::vector<u32> perm, id; std::vector<u64> P;
+  void permute(const u64* t, u64* o) const {
+    for (int w = 0; w < Wl; w++) o[w] = 0;
+    for (u32 j = 0; j < N; j++) if ((t[perm[j] >> 6] >> (perm[j] & 63)) & 1) o[j >> 6] |= 1ULL << (63 - (j & 63));
+  }
+  static int pbit(const u64* o, u32 j) { return (o[j >> 6] >> (63 - (j & 63))) & 1; }
+  void build(const u64* tabs, u32 k_, int m, int Wl_) {
+    Wl = Wl_; k = k_; N = 1u << m;
+    std::vector<double> ones(N, 0), forced(N, 0);
+    #pragma omp parallel
+    { std::vector<double> o1(N, 0), f1(N, 0); std::vector<u64> R(Wl);
+      #pragma omp for schedule(static) nowait
+      for (long long a = 0; a < (long long)k; a++) { const u64* A = tabs + (size_t)a * Wl; req_mask(A, m, R.data(), Wl);
+        for (u32 p = 0; p < N; p++) { int x = (A[p >> 6] >> (p & 63)) & 1, r = (R[p >> 6] >> (p & 63)) & 1; o1[p] += x; f1[p] += (!x) | r; } }
+      #pragma omp critical
+      for (u32 p = 0; p < N; p++) { ones[p] += o1[p]; forced[p] += f1[p]; } }
+    auto H = [&](u32 p) { double q = ones[p] / k; return (q <= 0 || q >= 1) ? 0.0 : -(q * std::log2(q) + (1 - q) * std::log2(1 - q)); };
+    perm.resize(N); for (u32 p = 0; p < N; p++) perm[p] = p;
+    std::stable_sort(perm.begin(), perm.end(), [&](u32 x, u32 y) { return H(x) * forced[x] > H(y) * forced[y]; });
+    std::vector<u64> T((size_t)k * Wl);
+    #pragma omp parallel for schedule(static)
+    for (long long a = 0; a < (long long)k; a++) permute(tabs + (size_t)a * Wl, &T[(size_t)a * Wl]);
+    id.resize(k); for (u32 i = 0; i < k; i++) id[i] = i;
+    std::sort(id.begin(), id.end(), [&](u32 x, u32 y) { const u64* X = &T[(size_t)x * Wl]; const u64* Y = &T[(size_t)y * Wl];
+      for (int w = 0; w < Wl; w++) if (X[w] != Y[w]) return X[w] < Y[w]; return false; });
+    P.resize((size_t)k * Wl);
+    #pragma omp parallel for schedule(static)
+    for (long long r = 0; r < (long long)k; r++) memcpy(&P[(size_t)r * Wl], &T[(size_t)id[r] * Wl], Wl * 8);
+  }
+  void dfs(u32 lo, u32 hi, u32 j, const u64* A, const u64* R, u32 a, std::vector<P2>& out) const {
+    if (hi - lo <= leaf || j == N) {
+      for (u32 r = lo; r < hi; r++) { const u64* B = &P[(size_t)r * Wl]; u64 bad = 0;
+        for (int w = 0; w < Wl; w++) bad |= (B[w] & ~A[w]) | (R[w] & ~B[w]);
+        if (!bad) out.push_back({a, id[r]}); }
+      return;
+    }
+    u32 x = lo, y = hi;
+    while (x < y) { u32 mid = x + (y - x) / 2; if (pbit(&P[(size_t)mid * Wl], j)) y = mid; else x = mid + 1; }
+    if (pbit(R, j)) { if (x < hi) dfs(x, hi, j + 1, A, R, a, out); }
+    else if (!pbit(A, j)) { if (lo < x) dfs(lo, x, j + 1, A, R, a, out); }
+    else { if (lo < x) dfs(lo, x, j + 1, A, R, a, out); if (x < hi) dfs(x, hi, j + 1, A, R, a, out); }
+  }
+  // all candidate pairs for A's alist[0..nA), grouped by A in alist order
+  void pairs(const std::vector<u32>& alist, const u64* tabs, const std::vector<u64>& req, std::vector<P2>& out) const {
+    u32 nA = alist.size(); std::vector<std::vector<P2>> per(nA);
+    #pragma omp parallel for schedule(dynamic, 16)
+    for (long long i = 0; i < (long long)nA; i++) {
+      u64 Ap[MAXFW], Rp[MAXFW]; permute(tabs + (size_t)alist[i] * Wl, Ap); permute(&req[(size_t)i * Wl], Rp);
+      dfs(0, k, 0, Ap, Rp, alist[i], per[i]);
+    }
+    size_t tot = 0; for (auto& v : per) tot += v.size();
+    out.clear(); out.reserve(tot); for (auto& v : per) out.insert(out.end(), v.begin(), v.end());
+  }
+};
+
 // ---------------------------------------------------------------- driver
 int main(int argc, char** argv) {
   std::string levelp, countsp, outdir = "run"; long long batch_pairs = 32LL << 20; u32 a0 = 0, a1 = 0xffffffffu;
-  int cache_cap = 4096, write = 0, local_cap = 512;
+  int cache_cap = 4096, write = 0, local_cap = 512, rcap = 16, use_index = 0;
   for (int i = 1; i < argc; i++) {
     std::string s = argv[i];
     if (s == "--level") levelp = argv[++i]; else if (s == "--counts") countsp = argv[++i];
     else if (s == "--out") outdir = argv[++i]; else if (s == "--batch-pairs") batch_pairs = atoll(argv[++i]);
     else if (s == "--range") { a0 = (u32)atoll(argv[++i]); a1 = (u32)atoll(argv[++i]); }
-    else if (s == "--cache") cache_cap = atoi(argv[++i]); else if (s == "--write") write = 1;
+    else if (s == "--cache") cache_cap = atoi(argv[++i]); else if (s == "--write") write = 1; else if (s == "--pool") rcap = atoi(argv[++i]); else if (s == "--index") use_index = 1;
     else { fprintf(stderr, "unknown argument %s\n", s.c_str()); return 1; }
   }
   if (levelp.empty()) { fprintf(stderr, "usage: %s --level levelM.tlv [--counts counts_M.bin] [--out DIR] [--range a0 a1] [--batch-pairs N] [--cache C] [--write]\n", argv[0]); return 1; }
@@ -195,7 +258,7 @@ int main(int argc, char** argv) {
     batches.push_back({a, b}); a = b;
   }
   std::set<u32> done; std::string progp = outdir + "/progress.tsv";
-  char params[512]; snprintf(params, sizeof params, "#params level=%s k=%u range=%u,%u batch_pairs=%lld counts=%s", levelp.c_str(), L.k, a0, a1, batch_pairs, counts.empty() ? "no" : "yes");
+  char params[512]; snprintf(params, sizeof params, "#params level=%s k=%u range=%u,%u batch_pairs=%lld counts=%s pool=%d index=%d", levelp.c_str(), L.k, a0, a1, batch_pairs, counts.empty() ? "no" : "yes", rcap, use_index);
   { std::ifstream in(progp); std::string line;
     while (std::getline(in, line)) {
       if (line.rfind("#params", 0) == 0) { if (line != params) { fprintf(stderr, "progress.tsv in %s was made with different settings:\n  %s\nnow:\n  %s\nuse the same settings or a new --out directory\n", outdir.c_str(), line.c_str(), params); return 1; } continue; }
@@ -217,6 +280,9 @@ int main(int argc, char** argv) {
   size_t cap = 0; P2 *d_pairs = nullptr, *d_rem = nullptr, *d_rem2 = nullptr; Rec* d_recs = nullptr; u32* d_n = nullptr;
   CK(cudaMalloc(&d_n, 4 * 4));
 #endif
+  PairIndex PI;
+  if (use_index) { auto ti = std::chrono::steady_clock::now(); PI.build(L.tabs.data(), L.k, m, Wl);
+    printf("pair index built in %.1fs (%.1f GB)\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - ti).count(), PI.P.size() * 8.0 / 1e9); fflush(stdout); }
   u64 tot[C_NC] = {0};
   for (auto& bt : batches) {
     if (done.count(bt.first)) continue;
@@ -227,20 +293,24 @@ int main(int argc, char** argv) {
     for (u32 i = 0; i < nA; i++) req_mask(&L.tabs[(size_t)alist[i] * Wl], m, &req[(size_t)i * Wl], Wl);
     u64 ctr[C_NC] = {0}; std::vector<P2> rem2h; std::vector<Rec> recs;
 #ifdef __CUDACC__
-    u32 *d_alist, *d_cnt; u64 *d_req, *d_off;
-    CK(cudaMalloc(&d_alist, nA * 4)); CK(cudaMalloc(&d_cnt, nA * 4)); CK(cudaMalloc(&d_req, req.size() * 8)); CK(cudaMalloc(&d_off, nA * 8));
-    CK(cudaMemcpy(d_alist, alist.data(), nA * 4, cudaMemcpyHostToDevice)); CK(cudaMemcpy(d_req, req.data(), req.size() * 8, cudaMemcpyHostToDevice));
-    k_filter<<<nA, 256>>>(d_tabs, L.k, Wl, d_alist, d_req, nA, d_off, d_cnt, nullptr, 0); CK(cudaGetLastError());
-    std::vector<u32> cnt(nA); CK(cudaMemcpy(cnt.data(), d_cnt, nA * 4, cudaMemcpyDeviceToHost));
-    std::vector<u64> off(nA); u64 np = 0; for (u32 i = 0; i < nA; i++) { off[i] = np; np += cnt[i]; }
+    u32 *d_alist = nullptr, *d_cnt = nullptr; u64 *d_req = nullptr, *d_off = nullptr; u64 np = 0; std::vector<P2> hpairs;
+    if (use_index) { PI.pairs(alist, L.tabs.data(), req, hpairs); np = hpairs.size(); }
+    else {
+      CK(cudaMalloc(&d_alist, nA * 4)); CK(cudaMalloc(&d_cnt, nA * 4)); CK(cudaMalloc(&d_req, req.size() * 8)); CK(cudaMalloc(&d_off, nA * 8));
+      CK(cudaMemcpy(d_alist, alist.data(), nA * 4, cudaMemcpyHostToDevice)); CK(cudaMemcpy(d_req, req.data(), req.size() * 8, cudaMemcpyHostToDevice));
+      k_filter<<<nA, 256>>>(d_tabs, L.k, Wl, d_alist, d_req, nA, d_off, d_cnt, nullptr, 0); CK(cudaGetLastError());
+      std::vector<u32> cnt(nA); CK(cudaMemcpy(cnt.data(), d_cnt, nA * 4, cudaMemcpyDeviceToHost));
+      std::vector<u64> off(nA); for (u32 i = 0; i < nA; i++) { off[i] = np; np += cnt[i]; }
+      CK(cudaMemcpy(d_off, off.data(), nA * 8, cudaMemcpyHostToDevice));
+    }
     if (np > cap) {
       if (d_pairs) { cudaFree(d_pairs); cudaFree(d_rem); cudaFree(d_rem2); if (d_recs) cudaFree(d_recs); }
       cap = np + np / 8 + 1024;
       CK(cudaMalloc(&d_pairs, cap * sizeof(P2))); CK(cudaMalloc(&d_rem, cap * sizeof(P2))); CK(cudaMalloc(&d_rem2, cap * sizeof(P2)));
       if (write) CK(cudaMalloc(&d_recs, cap * sizeof(Rec))); else d_recs = nullptr;
     }
-    CK(cudaMemcpy(d_off, off.data(), nA * 8, cudaMemcpyHostToDevice));
-    k_filter<<<nA, 256>>>(d_tabs, L.k, Wl, d_alist, d_req, nA, d_off, d_cnt, d_pairs, 1); CK(cudaGetLastError());
+    if (use_index) { if (np) CK(cudaMemcpy(d_pairs, hpairs.data(), np * sizeof(P2), cudaMemcpyHostToDevice)); }
+    else { k_filter<<<nA, 256>>>(d_tabs, L.k, Wl, d_alist, d_req, nA, d_off, d_cnt, d_pairs, 1); CK(cudaGetLastError()); }
     CK(cudaMemset(d_ctr, 0, C_NC * 8)); CK(cudaMemset(d_n, 0, 16));
     u32 thr = 256;
     if (np) k_pairs<<<(u32)((np + thr - 1) / thr), thr>>>(dc, d_pairs, (u32)np, d_ctr, d_rem, d_n, d_recs, d_n + 2, write);
@@ -252,10 +322,11 @@ int main(int argc, char** argv) {
     rem2h.resize(hn[1]); if (hn[1]) CK(cudaMemcpy(rem2h.data(), d_rem2, hn[1] * sizeof(P2), cudaMemcpyDeviceToHost));
     if (write && hn[2]) { recs.resize(hn[2]); CK(cudaMemcpy(recs.data(), d_recs, hn[2] * sizeof(Rec), cudaMemcpyDeviceToHost)); }
     CK(cudaMemcpy(ctr, d_ctr, C_NC * 8, cudaMemcpyDeviceToHost)); ctr[C_PAIRS] = np;
-    cudaFree(d_alist); cudaFree(d_cnt); cudaFree(d_req); cudaFree(d_off);
+    if (d_alist) { cudaFree(d_alist); cudaFree(d_cnt); cudaFree(d_req); cudaFree(d_off); }
 #else
     std::vector<P2> pairs;
-    for (u32 i = 0; i < nA; i++) {                      // stage 1 (CPU)
+    if (use_index) PI.pairs(alist, L.tabs.data(), req, pairs);
+    else for (u32 i = 0; i < nA; i++) {                 // stage 1 (CPU)
       u32 a = alist[i]; const u64* A = &L.tabs[(size_t)a * Wl]; const u64* R = &req[(size_t)i * Wl];
       std::vector<P2> loc;
       #pragma omp parallel
@@ -286,21 +357,49 @@ int main(int argc, char** argv) {
       #pragma omp critical
       rem2h.insert(rem2h.end(), mine.begin(), mine.end()); }
 #endif
+    double t_dev = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    double tc_cert = 0, tc_pool = 0, tc_lp = 0; auto t6 = std::chrono::steady_clock::now();
     // stage 6 on host threads: group by A, per-A local certificate cache + batch-start global cache
     std::sort(rem2h.begin(), rem2h.end(), [](const P2& x, const P2& y) { return x.a != y.a ? x.a < y.a : x.b < y.b; });
     std::vector<std::pair<size_t, size_t>> groups;
     for (size_t i = 0; i < rem2h.size();) { size_t j = i; while (j < rem2h.size() && rem2h[j].a == rem2h[i].a) j++; groups.push_back({i, j}); i = j; }
     std::vector<Cert> newcerts; std::vector<P2> hardv;
     #pragma omp parallel
-    { std::vector<Cert> mycerts; std::vector<P2> myhard; std::vector<Rec> myrecs;
+    { std::vector<Cert> mycerts; std::vector<P2> myhard; std::vector<Rec> myrecs; double my_cert = 0, my_pool = 0, my_lp = 0;
       #pragma omp for schedule(dynamic, 1) nowait
       for (long long g = 0; g < (long long)groups.size(); g++) {
         std::vector<Cert> local;
+        std::vector<std::array<i64, MAXV>> pool;   // m-variable parts of realizations of x*A + B' found for this A (each realizes A)
+        i64 mzA0 = 0, moA0 = 0;
         for (size_t i = groups[g].first; i < groups[g].second; i++) {
           P2 pr = rem2h[i]; u64 F[MAXFW]; makeF(&L.tabs[(size_t)pr.a * Wl], &L.tabs[(size_t)pr.b * Wl], m, F);
+          auto q0 = std::chrono::steady_clock::now();
           bool hit = false; for (auto& c : local) if (cert_applies(c, F, fw)) { hit = true; break; }
+          auto q1 = std::chrono::steady_clock::now(); my_cert += std::chrono::duration<double>(q1 - q0).count();
           if (hit) { addc(ctr + C_CERT_CPU, 1); continue; }
-          LPOut o; int st = dual_simplex_lp(F, nv, o);
+          struct PT { double& acc; std::chrono::steady_clock::time_point t; ~PT() { acc += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); } };
+          {  PT pt{my_pool, std::chrono::steady_clock::now()};  // Theorem 1 with a pooled direction: W realizes A and B with T_A < T_B  =>  [2W, 2 moB - 2 mzA - 1] realizes F
+            const u64* Ab = &L.tabs[(size_t)pr.a * Wl]; const u64* Bb = &L.tabs[(size_t)pr.b * Wl]; int ph = -1; i64 W[MAXV], T = 0;
+            for (int j = 0; j < (int)pool.size() && ph < 0; j++) {
+              i64 mzA, moA, mzB, moB; mzmo(pool[j].data(), m, Ab, mzA, moA); mzmo(pool[j].data(), m, Bb, mzB, moB);
+              if (mzA < moA && mzB < moB && mzA < moB) {
+                for (int k2 = 0; k2 < MAXV; k2++) W[k2] = k2 < m ? 2 * pool[j][k2] : 0;
+                W[m] = 2 * moB - 2 * mzA - 1; T = 2 * moB; ph = j; }
+            }
+            (void)mzA0; (void)moA0;
+            if (ph >= 0) {
+              normalise(W, nv, T);
+              if (!verify_real(F, nv, W, T)) { addc(ctr + C_VFAIL, 1); continue; }
+              addc(ctr + C_RCACHE, 1); u64 lab, all, sd; count_F(F, nv, lab, all, sd);
+              addc(ctr + C_CANON, 1); addc(ctr + C_LAB, lab); addc(ctr + C_ALL, all); if (sd) addc(ctr + C_SD, sd);
+              if (write) { Rec r; r.a = pr.a; r.b = pr.b; r.T = T; for (int k2 = 0; k2 < MAXV; k2++) r.w[k2] = W[k2]; myrecs.push_back(r); }
+              if (ph > 0) std::swap(pool[ph], pool[0]);
+              continue;
+            }
+          }
+          LPOut o; auto l0 = std::chrono::steady_clock::now(); int st = dual_simplex_lp(F, nv, o);
+          my_lp += std::chrono::duration<double>(std::chrono::steady_clock::now() - l0).count();
+          if (st == 1 && rcap > 0) { std::array<i64, MAXV> e{}; for (int k2 = 0; k2 < m; k2++) e[k2] = o.w[k2]; pool.insert(pool.begin(), e); if ((int)pool.size() > rcap) pool.pop_back(); }
           if (st == 1) {
             addc(ctr + C_LPYES, 1); u64 lab, all, sd; count_F(F, nv, lab, all, sd);
             addc(ctr + C_CANON, 1); addc(ctr + C_LAB, lab); addc(ctr + C_ALL, all); if (sd) addc(ctr + C_SD, sd);
@@ -311,22 +410,27 @@ int main(int argc, char** argv) {
         }
       }
       #pragma omp critical
-      { newcerts.insert(newcerts.end(), mycerts.begin(), mycerts.end()); hardv.insert(hardv.end(), myhard.begin(), myhard.end()); recs.insert(recs.end(), myrecs.begin(), myrecs.end()); }
+      { tc_cert += my_cert; tc_pool += my_pool; tc_lp += my_lp; newcerts.insert(newcerts.end(), mycerts.begin(), mycerts.end()); hardv.insert(hardv.end(), myhard.begin(), myhard.end()); recs.insert(recs.end(), myrecs.begin(), myrecs.end()); }
     }
     for (auto& c : newcerts) { if ((int)cache.size() < cache_cap) cache.push_back(c); else { cache[cache_head] = c; cache_head = (cache_head + 1) % cache_cap; } }
     for (auto& h : hardv) fprintf(hard, "%u\t%u\n", h.a, h.b);
     fflush(hard);
     if (write && !recs.empty()) {
       char fn[512]; snprintf(fn, sizeof fn, "%s/records_%09u.bin", outdir.c_str(), bt.first);
-      FILE* rf = fopen(fn, "wb"); fwrite(recs.data(), sizeof(Rec), recs.size(), rf); fclose(rf);
+      std::string tmp = std::string(fn) + ".tmp";
+      FILE* rf = fopen(tmp.c_str(), "wb");
+      if (!rf) { fprintf(stderr, "cannot create %s: %s\n", tmp.c_str(), strerror(errno)); return 2; }
+      size_t wr = fwrite(recs.data(), sizeof(Rec), recs.size(), rf);
+      if (wr != recs.size() || fflush(rf) || fclose(rf)) { fprintf(stderr, "write to %s failed after %zu of %zu records: %s (disk full or over quota?)\n", tmp.c_str(), wr, recs.size(), strerror(errno)); return 2; }
+      if (rename(tmp.c_str(), fn)) { fprintf(stderr, "rename %s failed: %s\n", fn, strerror(errno)); return 2; }
     }
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     fprintf(prog, "%u\t%u", bt.first, bt.second); for (int c = 0; c < C_NC; c++) fprintf(prog, "\t%llu", (unsigned long long)ctr[c]); fprintf(prog, "\t%.2f\n", secs); fflush(prog);
     for (int c = 0; c < C_NC; c++) tot[c] += ctr[c];
-    printf("batch A[%u,%u): pairs %llu  s2 %llu s3 %llu s3b %llu s4 %llu  cert %llu+%llu  lp %llu/%llu  hard %llu  vfail %llu  canon %llu  %.1fs\n",
+    printf("batch A[%u,%u): pairs %llu  s2 %llu s3 %llu s3b %llu s4 %llu  cert %llu+%llu  lp %llu/%llu  pool %llu  hard %llu  vfail %llu  canon %llu  %.1fs [stages 1-5 %.1fs | stage 6 %.1fs wall; thread-s: cert %.0f pool %.0f lp %.0f]\n",
            bt.first, bt.second, (unsigned long long)ctr[C_PAIRS], (unsigned long long)ctr[C_S2], (unsigned long long)ctr[C_S3], (unsigned long long)ctr[C_S3B],
            (unsigned long long)ctr[C_S4], (unsigned long long)ctr[C_CERT_GPU], (unsigned long long)ctr[C_CERT_CPU], (unsigned long long)ctr[C_LPYES],
-           (unsigned long long)ctr[C_LPNO], (unsigned long long)ctr[C_HARD], (unsigned long long)ctr[C_VFAIL], (unsigned long long)ctr[C_CANON], secs);
+           (unsigned long long)ctr[C_LPNO], (unsigned long long)ctr[C_RCACHE], (unsigned long long)ctr[C_HARD], (unsigned long long)ctr[C_VFAIL], (unsigned long long)ctr[C_CANON], secs, t_dev, std::chrono::duration<double>(std::chrono::steady_clock::now() - t6).count(), tc_cert, tc_pool, tc_lp);
     fflush(stdout);
   }
   fclose(prog); fclose(hard);
