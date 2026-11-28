@@ -17,5 +17,4 @@ heur9/
 dist/
 *.tar.gz
 core*
-repo_update/
 apply.sh
