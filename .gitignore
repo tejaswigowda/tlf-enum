@@ -8,8 +8,8 @@ nohup.out
 tlenum
 tlenum_cpu
 run9/records_*.bin
-val6/
-val7/
+/val6/
+/val7/
 heur
 pairidx
 prof_*
