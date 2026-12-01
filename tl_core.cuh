@@ -201,3 +201,18 @@ __global__ void k_cert(PairCtx c, const P2* rem, u32 nr, const Cert* certs, u32 
 }
 #endif
 
+// ---------------------------------------------------------------- wave filter (cert-first on the GPU)
+// pair i belongs to group gid[i] (one group per A); its certificates are certs[coff[g] .. coff[g+1]); gcache is the global cache.
+HD inline int wave_keep(const PairCtx& c, P2 pr, u32 g, const u32* coff, const Cert* certs, const Cert* gcache, u32 ng) {
+  u64 F[MAXFW]; makeF(c.tabs + (size_t)pr.a * c.Wl, c.tabs + (size_t)pr.b * c.Wl, c.m, F);
+  int fw = ((1 << (c.m + 1)) + 63) / 64;
+  for (u32 j = coff[g]; j < coff[g + 1]; j++) if (cert_applies(certs[j], F, fw)) return 0;
+  for (u32 j = 0; j < ng; j++) if (cert_applies(gcache[j], F, fw)) return 0;
+  return 1;
+}
+#ifdef __CUDACC__
+__global__ void k_wave(PairCtx c, const P2* pr, const u32* gid, u32 n, const u32* coff, const Cert* certs, const Cert* gcache, u32 ng, unsigned char* keep) {
+  u32 i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;
+  keep[i] = (unsigned char)wave_keep(c, pr[i], gid[i], coff, certs, gcache, ng);
+}
+#endif
