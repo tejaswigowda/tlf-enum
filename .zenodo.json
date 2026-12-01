@@ -1,0 +1,8 @@
+{
+  "title": "tlf-enum: exact enumeration of threshold functions",
+  "creators": [{"name": "Gowda, Tejaswi", "affiliation": "Arizona State University"}],
+  "upload_type": "software",
+  "license": "MIT",
+  "keywords": ["threshold functions", "linearly separable Boolean functions", "enumeration", "OEIS A000609", "certificate-guided pruning"],
+  "description": "Exact enumeration of positive threshold functions by pair recursion over the cofactor decomposition F = x·A + B, with a verified integer realization for every accepted function and an exact certificate for every rejected candidate. Data (release assets) are CC BY 4.0."
+}

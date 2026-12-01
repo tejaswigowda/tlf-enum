@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite it as below."
-title: "tlf-enum: enumeration of threshold logic functions to n = 9"
+title: "tlf-enum: exact enumeration of threshold functions"
 authors:
   - family-names: Gowda
     given-names: Tejaswi
@@ -14,6 +14,7 @@ keywords:
   - enumeration
   - OEIS A000609
   - CUDA
+  - certificate-guided pruning
 abstract: >-
   Exact enumeration of positive threshold functions by pair recursion over the cofactor
   decomposition F = x·A + B, with a verified integer realization for every accepted function and
