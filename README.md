@@ -32,7 +32,7 @@ pair index; it is what made n = 10 feasible on CPU nodes. CUDA paths exist for t
 | n | canonical functions (one per permutation class) | all threshold functions, OEIS A000609 | status |
 |---|---|---|---|
 | 8 | 2,730,166 | 17,561,539,552,946 | reproduced, matches OEIS |
-| 9 | **993,061,484** | 144,130,531,453,121,108 | **new canonical count**; total matches OEIS |
+| 9 | 993,061,484 | 144,130,531,453,121,108 | both match OEIS (canonical count: A000617, first in Tautenhahn 2008); reproduced independently here |
 | 10 | **1,435,237,331,612** | **4,728,660,917,276,019,846,718** | **new** (1 Dec 2026); self-dual subtotal equals A000609(9) |
 
 n = 9 run: 11,017,931,200 candidate pairs in 1,809 s on one A100 (80 GB) and 48 host threads.
