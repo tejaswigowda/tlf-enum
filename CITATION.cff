@@ -1,22 +1,50 @@
 cff-version: 1.2.0
-message: "If you use this code or data, please cite it as below."
+message: "If you use this code or data, please cite the paper below (preferred-citation)."
 title: "tlf-enum: exact enumeration of threshold functions"
 authors:
   - family-names: Gowda
     given-names: Tejaswi
+    affiliation: Arizona State University
 license: MIT
 repository-code: "https://github.com/tejaswigowda/tlf-enum"
-date-released: 2026-11-28
-version: "n9-records"
+date-released: 2026-12-01
+version: "n10-counts"
+identifiers:
+  - type: url
+    value: "https://arxiv.org/abs/2612.02719"
+    description: "The accompanying paper on arXiv"
+  - type: url
+    value: "https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-counts"
+    description: "Release n10-counts: per-batch counts, logs and scripts of the n = 10 computation"
+  - type: url
+    value: "https://github.com/tejaswigowda/tlf-enum/releases/tag/n9-records"
+    description: "Release n9-records: all 993,061,484 canonical threshold functions of 9 variables with verified integer realizations"
 keywords:
   - threshold functions
   - linearly separable Boolean functions
   - enumeration
   - OEIS A000609
-  - CUDA
   - certificate-guided pruning
+  - CUDA
 abstract: >-
   Exact enumeration of positive threshold functions by pair recursion over the cofactor
   decomposition F = x·A + B, with a verified integer realization for every accepted function and
-  an exact certificate for every rejected candidate. Reports 993,061,484 canonical threshold
-  functions of 9 variables; the labelled total reproduces OEIS A000609(9).
+  an exact certificate for every rejected candidate. Certificate-guided pruning makes n = 10
+  feasible: A000609(10) = 4,728,660,917,276,019,846,718, from 1,435,237,331,612 canonical
+  threshold functions, with the self-dual subtotal equal to A000609(9). Also releases all
+  993,061,484 canonical threshold functions of 9 variables with verified weights.
+preferred-citation:
+  type: article
+  title: "The Number of Threshold Functions of Ten Variables: Exact Enumeration by Cofactor Recursion and Certificate-Guided Pruning"
+  authors:
+    - family-names: Gowda
+      given-names: Tejaswi
+      affiliation: Arizona State University
+  year: 2026
+  month: 12
+  journal: "arXiv preprint"
+  url: "https://arxiv.org/abs/2612.02719"
+  doi: "10.48550/arXiv.2612.02719"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.02719 [cs.DM]"

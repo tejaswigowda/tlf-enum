@@ -1,10 +1,31 @@
 # tlf-enum: exact enumeration of threshold functions
 
+**A000609(10) = 4,728,660,917,276,019,846,718**: the number of Boolean threshold functions of
+10 variables, the first new term of OEIS A000609 since 2006. Paper: [arXiv:2612.02719](https://arxiv.org/abs/2612.02719).
+Data: release [`n10-counts`](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-counts).
+
+## How to cite
+T. Gowda, *The Number of Threshold Functions of Ten Variables: Exact Enumeration by Cofactor Recursion and Certificate-Guided Pruning*, arXiv:2612.02719 [cs.DM], 2026. https://arxiv.org/abs/2612.02719
+
+```bibtex
+@misc{gowda2026threshold,
+  author        = {Tejaswi Gowda},
+  title         = {The Number of Threshold Functions of Ten Variables: Exact Enumeration by
+                   Cofactor Recursion and Certificate-Guided Pruning},
+  year          = {2026},
+  eprint        = {2612.02719},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DM},
+  doi           = {10.48550/arXiv.2612.02719},
+  url           = {https://arxiv.org/abs/2612.02719}
+}
+```
+
 Exact enumeration of positive (monotone) threshold functions by pair recursion over the cofactor
 decomposition F = x·A + B, with every accepted function backed by a verified integer realization
 and every rejected candidate backed by an exact certificate. Certificate-guided pruning (`--prune`)
 turns each certificate learned for a cofactor A into a condition on B and cuts whole branches of the
-pair index; it is what makes n = 10 feasible on CPU nodes. CUDA paths exist for the candidate stages.
+pair index; it is what made n = 10 feasible on CPU nodes. CUDA paths exist for the candidate stages.
 
 ## Results
 
@@ -12,7 +33,7 @@ pair index; it is what makes n = 10 feasible on CPU nodes. CUDA paths exist for 
 |---|---|---|---|
 | 8 | 2,730,166 | 17,561,539,552,946 | reproduced, matches OEIS |
 | 9 | **993,061,484** | 144,130,531,453,121,108 | **new canonical count**; total matches OEIS |
-| 10 | | | count in progress (see `campaign/n10/`); results with the preprint |
+| 10 | **1,435,237,331,612** | **4,728,660,917,276,019,846,718** | **new** (1 Dec 2026); self-dual subtotal equals A000609(9) |
 
 n = 9 run: 11,017,931,200 candidate pairs in 1,809 s on one A100 (80 GB) and 48 host threads.
 0 unresolved pairs and 0 verification failures.
@@ -22,6 +43,16 @@ Two independent checks, both exact:
 - the self-dual functions at level 9 total A000609(8) = 17,561,539,552,946.
 
 Summary of the run: [`results/run9_final.txt`](results/run9_final.txt). Per-batch counters: [`results/run9/progress.tsv`](results/run9/progress.tsv).
+
+n = 10 run: 969,787 batches of 1,024 parents on ASU Sol's AMD EPYC 9534 CPU nodes, 30 Nov – 1 Dec 2026,
+1,094 process-hours of 16 threads (about 137 node-hours). 0 unresolved pairs and 0 verification failures.
+Checks, all exact:
+- the self-dual functions at level 10 total A000609(9) = 144,130,531,453,121,108;
+- the 8,583 batches computed twice (by a shard and by its tail split) gave identical results;
+- the canonical and total counts lie within 0.1% of the pre-run sampling estimates.
+
+Summary: [`results/n10/n10_final.txt`](results/n10/n10_final.txt). Per-batch counts and logs: release
+[`n10-counts`](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-counts).
 
 ### Heuristic coverage (Table 4.1 of the accompanying paper)
 
@@ -98,26 +129,34 @@ trusting this code:
 - **nothing missing**: the labelled total is A000609(9), and the self-dual functions total
   A000609(8), an independent identity.
 
-For n = 10 the functions are counted, not stored (about 1.4 × 10¹² canonical functions). The
-campaign keeps exact per-batch totals for about 970,000 batches of 1,024 parents; any batch can be
-recomputed independently from the public level-9 data, and the self-dual total must equal A000609(9).
+For n = 10 the functions are counted, not stored (1,435,237,331,612 canonical functions). The
+release `n10-counts` holds exact per-batch totals for all 969,787 batches of 1,024 parents; any batch
+can be recomputed independently from the public level-9 data, and the self-dual total equals
+A000609(9) exactly. A rerun of a fixed 1% sample (every batch with index ≡ 74 mod 100, the residue
+chosen from a public seed) on the unpruned GPU path is under way (`campaign/n10/audit_job.sh`,
+`audit_compare.py`); its result will be added here.
 
 `a109455.py levelN.tlv` counts threshold functions up to permutation (OEIS A109455) from a stored
 level; it reproduces a(5) = 1,720, a(6) = 38,456, a(7) = 2,490,634 and a(8) = 550,112,272.
 
-## Toward n = 10
+## How n = 10 was computed
 
 The indexed pair generator (`--index`) replaces the all-pairs scan, which would be about 10¹⁸ table
 tests at n = 10. Certificate-guided pruning (`--prune`) then visits only a small part of the
-remaining candidates. The scripts and the record of the n = 10 run are in [`campaign/n10/`](campaign/n10/).
+remaining candidates: about 1.1 × 10¹³ of roughly 1.9 × 10¹⁴ candidate pairs reach the leaves of the
+search. This cut the projected cost from about 4,750 A100-hours (GPU certificate waves) to about
+137 CPU node-hours. The run used 64 strided, lock-claimed, resumable shards with eight 16-thread
+processes per node sharing one memory-mapped snapshot of level 9 (226 GB), and a four-way tail split
+(`--also-done`) for the last fifth of the batches. The scripts are in [`campaign/n10/`](campaign/n10/),
+exactly as run on ASU Sol; `n10final.py` merges all shards and runs every check.
 
 ## Repository layout
 
 | path | contents |
 |---|---|
 | top level | enumerator (`tlenum.cu`, `tl_core.cuh`), heuristics (`heur.cpp`), Python reference, data tools |
-| `campaign/n10/` | the n = 10 campaign scripts, exactly as run on ASU Sol |
-| `results/` | n ≤ 9 results: column JSONs, `run9/` per-batch counters, validation runs `val6/`, `val7/` |
+| `campaign/n10/` | the n = 10 campaign scripts, exactly as run on ASU Sol (`run_prune.sh`, `run_tail.sh`, `tail_setup.sh`, `n10final.py`), and the 1% audit (`audit_job.sh`, `audit_compare.py`) |
+| `results/` | results: `n10/` (final summary and checksums of the n = 10 run), column JSONs, `run9/` per-batch counters, validation runs `val6/`, `val7/` |
 | `logs/` | build, validation and run logs |
 | `data/` | checksums and reassembly script for the level-8 release |
 | `legacy/` | the first GPU pair-filter prototype (`pairs.cu`) and its helpers; superseded by `tlenum` |
@@ -126,4 +165,5 @@ remaining candidates. The scripts and the record of the n = 10 run are in [`camp
 ## License and citation
 
 Code: MIT ([`LICENSE`](LICENSE)). Data (release assets and result files): CC BY 4.0.
-Please cite via [`CITATION.cff`](CITATION.cff).
+Please cite the paper, [arXiv:2612.02719](https://arxiv.org/abs/2612.02719) (see *How to cite* above,
+or [`CITATION.cff`](CITATION.cff), which GitHub shows as "Cite this repository").
