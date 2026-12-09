@@ -33,7 +33,7 @@ pair index; it is what made n = 10 feasible on CPU nodes. CUDA paths exist for t
 |---|---|---|---|
 | 8 | 2,730,166 | 17,561,539,552,946 | reproduced, matches OEIS |
 | 9 | 993,061,484 | 144,130,531,453,121,108 | both match OEIS (canonical count: A000617, first in Tautenhahn 2008); reproduced independently here |
-| 10 | **1,435,237,331,612** | **4,728,660,917,276,019,846,718** | **new** (1 Dec 2026); self-dual subtotal equals A000609(9) |
+| 10 | **1,435,237,331,612** | **4,728,660,917,276,019,846,718** | **new** (1 Dec 2026); self-dual subtotal equals A000609(9); **confirmed by an independent recount** (8 Dec 2026, [`recount/`](recount/)) |
 
 n = 9 run: 11,017,931,200 candidate pairs in 1,809 s on one A100 (80 GB) and 48 host threads.
 0 unresolved pairs and 0 verification failures.
@@ -53,6 +53,16 @@ Checks, all exact:
 
 Summary: [`results/n10/n10_final.txt`](results/n10/n10_final.txt). Per-batch counts and logs: release
 [`n10-counts`](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-counts).
+
+**Independent recount (8 Dec 2026).** [`recount/`](recount/) counts n = 10 a second way: it splits on the
+strongest variable instead of the weakest, so it tests different pairs (3.1 × 10¹⁵ candidates), and it
+shares no code with `tlenum` (its own index, pruning, exact LP via GLPK, certificate checks, and orbit
+counting from Chow parameters). It reproduces 1,435,237,331,612 canonical functions and
+A000609(10) = 4,728,660,917,276,019,846,718 exactly, with 0 unresolved pairs, in about 15,000 core-hours.
+It also counts A002078(10) = 4,619,241,224,480,839,446 directly and confirms A001532(10) = 52,980,624
+(W. Lan, 2010). Before running, it re-checked the stored levels 0–9 from scratch: every function against
+its weights, no duplicates, totals equal to A000617 and A000609. Progress files and logs: release
+[`n10-recount`](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-recount).
 
 ### Heuristic coverage (Table 4.1 of the accompanying paper)
 
@@ -156,6 +166,7 @@ exactly as run on ASU Sol; `n10final.py` merges all shards and runs every check.
 |---|---|
 | top level | enumerator (`tlenum.cu`, `tl_core.cuh`), heuristics (`heur.cpp`), Python reference, data tools |
 | `campaign/n10/` | the n = 10 campaign scripts, exactly as run on ASU Sol (`run_prune.sh`, `run_tail.sh`, `tail_setup.sh`, `n10final.py`), and the 1% audit (`audit_job.sh`, `audit_compare.py`) |
+| `recount/` | the independent recount (strongest-variable split, `recount.cpp`), its Slurm jobs and merge script |
 | `results/` | results: `n10/` (final summary and checksums of the n = 10 run), column JSONs, `run9/` per-batch counters, validation runs `val6/`, `val7/` |
 | `logs/` | build, validation and run logs |
 | `data/` | checksums and reassembly script for the level-8 release |
