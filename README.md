@@ -166,6 +166,7 @@ exactly as run on ASU Sol; `n10final.py` merges all shards and runs every check.
 |---|---|
 | top level | enumerator (`tlenum.cu`, `tl_core.cuh`), heuristics (`heur.cpp`), Python reference, data tools |
 | `campaign/n10/` | the n = 10 campaign scripts, exactly as run on ASU Sol (`run_prune.sh`, `run_tail.sh`, `tail_setup.sh`, `n10final.py`), and the 1% audit (`audit_job.sh`, `audit_compare.py`) |
+| `family.py` | the OEIS threshold-function family (A000615, A000619, A001529, A001530, A002077–A002080, A116986) computed from A000609, A000617 and A001532, with every relation checked against the published terms |
 | `recount/` | the independent recount (strongest-variable split, `recount.cpp`), its Slurm jobs and merge script |
 | `results/` | results: `n10/` (final summary and checksums of the n = 10 run), column JSONs, `run9/` per-batch counters, validation runs `val6/`, `val7/` |
 | `logs/` | build, validation and run logs |
