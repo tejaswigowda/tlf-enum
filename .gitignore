@@ -21,3 +21,8 @@ apply.sh
 .DS_Store
 repo_update/
 ovf_*
+
+# working files, not part of the repo
+*.bundle
+*.patch
+test.zip
