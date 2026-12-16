@@ -145,7 +145,7 @@ static int cmp_tab(const u64* a, const u64* b, int wl) { for (int w = wl - 1; w 
 
 // ------------------------------------------------------------------ aggregation (Chow parameters)
 static const u64 FACT[12] = {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800, 39916800};
-struct Tot { u64 canon = 0; u128 lab = 0, all = 0; u64 sd_canon = 0; u128 sd_all = 0; };
+struct Tot { u64 canon = 0; u128 lab = 0, all = 0; u64 sd_canon = 0; u128 sd_all = 0; u128 perm = 0; };
 // c[i] = number of true points with x_i = 1, tot = number of true points, n variables, F ordered
 static inline void add_class(Tot& S, const int* c, int tot, int n, bool selfdual) {
   u64 orbit = FACT[n]; int ess = 0, run = 1;
@@ -153,6 +153,10 @@ static inline void add_class(Tot& S, const int* c, int tot, int n, bool selfdual
     if (2 * c[i] != tot) ess++;
     if (i > 0 && c[i] == c[i - 1]) { run++; orbit /= run; } else run = 1;
   }
+  // classes under permutations alone inside this NP-class: prod over essential symmetry blocks of (size + 1)
+  u128 perm = 1;
+  for (int i = 0; i < n;) { int j = i; while (j + 1 < n && c[j + 1] == c[i]) j++; if (2 * c[i] != tot) perm *= (u128)(j - i + 2); i = j + 1; }
+  S.perm += perm;
   S.canon++; S.lab += orbit; S.all += (u128)orbit << ess;
   if (selfdual) { S.sd_canon++; S.sd_all += (u128)orbit << ess; }
 }
@@ -179,7 +183,7 @@ static void verify_level(const Lvl& L, Tot& S, u64& bad_real, u64& bad_order, u6
     for (int p = 0; p < N && sd; p++) if (getb(t, p) == getb(t, N - 1 - p)) sd = false;
     add_class(per[omp_get_thread_num()], c, tot, m, sd);
   }
-  for (auto& x : per) { S.canon += x.canon; S.lab += x.lab; S.all += x.all; S.sd_canon += x.sd_canon; S.sd_all += x.sd_all; }
+  for (auto& x : per) { S.canon += x.canon; S.lab += x.lab; S.all += x.all; S.sd_canon += x.sd_canon; S.sd_all += x.sd_all; S.perm += x.perm; }
   std::vector<u64> idx(L.k); std::iota(idx.begin(), idx.end(), 0);
   __gnu_parallel::sort(idx.begin(), idx.end(), [&](u64 a, u64 b) { return cmp_tab(L.t(a), L.t(b), wl) < 0; });
   for (u64 i = 1; i < L.k; i++) if (!cmp_tab(L.t(idx[i - 1]), L.t(idx[i]), wl)) dup++;
@@ -675,6 +679,7 @@ static void run_item(const Ctx& C, u32 g, std::vector<u64>& K, Tot& S, std::vect
 }
 
 static const char* A609[] = {"2", "4", "14", "104", "1882", "94572", "15028134", "8378070864", "17561539552946", "144130531453121108", "4728660917276019846718"};
+static const char* A455[] = {"2", "4", "10", "34", "178", "1720", "38456", "2490634", "550112272", "448764716674", "?"};
 static const char* A617[] = {"2", "3", "5", "10", "27", "119", "1113", "29375", "2730166", "993061484", "1435237331612"};
 
 static int GMIN = 32, BMIN = 4;
@@ -701,6 +706,7 @@ int main(int argc, char** argv) {
     printf("canonical %lu (A000617(%d) = %s)\n", (unsigned long)S.canon, L.m, A617[L.m]);
     printf("all threshold %s (A000609(%d) = %s)\n", u128s(S.all).c_str(), L.m, A609[L.m]);
     printf("self-dual all %s (A000609(%d) = %s)\n", u128s(S.sd_all).c_str(), L.m - 1, L.m ? A609[L.m - 1] : "-");
+    printf("permutation classes %s (A109455(%d) = %s)\n", u128s(S.perm).c_str(), L.m, A455[L.m]);
     bool ok = !br && !bo && !du && std::to_string(S.canon) == A617[L.m] && u128s(S.all) == A609[L.m] && (L.m == 0 || u128s(S.sd_all) == A609[L.m - 1]);
     printf("%s (%.0f s)\n", ok ? "INPUT OK" : "INPUT FAILED", el());
     return ok ? 0 : 1;
@@ -723,7 +729,7 @@ int main(int argc, char** argv) {
   std::set<u32> done;
   { FILE* f = fopen(prog.c_str(), "r"); char line[4096]; if (f) { while (fgets(line, sizeof line, f)) if (line[0] != '#') done.insert((u32)strtoul(line, 0, 10)); fclose(f); } }
   FILE* pf = fopen(prog.c_str(), "a"); if (!pf) die("progress file");
-  if (done.empty()) { fprintf(pf, "#item"); for (int k = 0; k < K_NC; k++) fprintf(pf, "\t%s", KN[k]); fprintf(pf, "\tcanon\tlabelled\tall\tsd_canon\tsd_all\tsec\n"); fflush(pf); }
+  if (done.empty()) { fprintf(pf, "#item"); for (int k = 0; k < K_NC; k++) fprintf(pf, "\t%s", KN[k]); fprintf(pf, "\tcanon\tlabelled\tall\tsd_canon\tsd_all\tperm\tsec\n"); fflush(pf); }
   FILE* hf = fopen((dir + "/hard_" + std::to_string(shard) + ".tsv").c_str(), "a");
   std::vector<u32> todo; for (u32 g : items) if (!done.count(g)) todo.push_back(g);
   fprintf(stderr, "shard %d/%d: %lu items, %lu to do\n", shard, shards, (unsigned long)items.size(), (unsigned long)todo.size());
@@ -737,7 +743,7 @@ int main(int argc, char** argv) {
 #pragma omp critical
     {
       fprintf(pf, "%u", g); for (int k = 0; k < K_NC; k++) fprintf(pf, "\t%lu", (unsigned long)K[k]);
-      fprintf(pf, "\t%lu\t%s\t%s\t%lu\t%s\t%.3f\n", (unsigned long)S.canon, u128s(S.lab).c_str(), u128s(S.all).c_str(), (unsigned long)S.sd_canon, u128s(S.sd_all).c_str(), sec);
+      fprintf(pf, "\t%lu\t%s\t%s\t%lu\t%s\t%s\t%.3f\n", (unsigned long)S.canon, u128s(S.lab).c_str(), u128s(S.all).c_str(), (unsigned long)S.sd_canon, u128s(S.sd_all).c_str(), u128s(S.perm).c_str(), sec);
       fflush(pf);
       for (auto& x : hard) fprintf(hf, "%u\t%u\n", x.first, x.second); fflush(hf);
       ndone++;
