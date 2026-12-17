@@ -3,6 +3,10 @@
 **A000609(10) = 4,728,660,917,276,019,846,718**: the number of Boolean threshold functions of
 10 variables, the first new term of OEIS A000609 since 2006. Paper: [arXiv:2612.02719](https://arxiv.org/abs/2612.02719).
 Data: release [`n10-counts`](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-counts).
+Also: **A109455(10) = 1,383,231,257,042,476**, threshold functions of 10 variables up to permutation of the variables ([below](#a10945510-threshold-functions-up-to-permutation-of-the-variables)).
+
+Archived on Zenodo: [`n9-records`](https://doi.org/10.5281/zenodo.25219291), [`n10-counts`](https://doi.org/10.5281/zenodo.25219070),
+[`n10-recount`](https://doi.org/10.5281/zenodo.25218885), [`n10-perm`](https://doi.org/10.5281/zenodo.25294779).
 
 ## How to cite
 T. Gowda, *The Number of Threshold Functions of Ten Variables: Exact Enumeration by Cofactor Recursion and Certificate-Guided Pruning*, arXiv:2612.02719 [cs.DM], 2026. https://arxiv.org/abs/2612.02719
@@ -147,7 +151,8 @@ chosen from a public seed) on the unpruned GPU path is under way (`campaign/n10/
 `audit_compare.py`); its result will be added here.
 
 `a109455.py levelN.tlv` counts threshold functions up to permutation (OEIS A109455) from a stored
-level; it reproduces a(5) = 1,720, a(6) = 38,456, a(7) = 2,490,634 and a(8) = 550,112,272.
+level; it reproduces a(5) = 1,720, a(6) = 38,456, a(7) = 2,490,634 and a(8) = 550,112,272. For a(9) and
+a(10), see [A109455(10)](#a10945510-threshold-functions-up-to-permutation-of-the-variables) below.
 
 ## How n = 10 was computed
 
@@ -183,7 +188,7 @@ A109455(n) counts threshold functions of n variables up to permutation of the va
 
 The n = 10 value was computed by a full run of the independent recount (`recount/`, commit ce502c9), which also reproduced A000617(10) = 1,435,237,331,612 and A000609(10) = 4,728,660,917,276,019,846,718 exactly. The same formula applied to the released level-9 functions gives A109455(9) = 448,764,716,674, in agreement with J. Guillochon's Burnside computation.
 
-Data: release [n10-perm](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-perm) (doi:[10.5281/zenodo.25294779](https://doi.org/10.5281/zenodo.25294779)). Reproduce the total with `python3 recount/merge.py out/n10p 10`. A proof of the formula is in T. Gowda, "The threshold-function sequences: relations, new terms and independent checks" (submitted).
+Data: release [n10-perm](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-perm) (doi:[10.5281/zenodo.25294779](https://doi.org/10.5281/zenodo.25294779)). To reproduce the total, extract `n10-perm-progress.tar.gz` from the release and run `python3 recount/merge.py out/n10p 10`. A proof of the formula is in T. Gowda, "The threshold-function sequences: relations, new terms and independent checks" (submitted).
 
 ## License and citation
 
