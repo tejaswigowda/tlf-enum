@@ -174,6 +174,17 @@ exactly as run on ASU Sol; `n10final.py` merges all shards and runs every check.
 | `legacy/` | the first GPU pair-filter prototype (`pairs.cu`) and its helpers; superseded by `tlenum` |
 | `level1.npz` … `level7.npz` | levels 1–7 with integer realizations (levels 8 and 9 are release assets) |
 
+
+## A109455(10): threshold functions up to permutation of the variables
+
+A109455(10) = 1,383,231,257,042,476.
+
+A109455(n) counts threshold functions of n variables up to permutation of the variables. It is computed from the canonical threshold functions (one per class under permuting and complementing inputs): each canonical function f contributes the product of (s + 1) over the blocks of its essential variables, where a block is a set of variables with equal Chow parameter and s is its size. Summed over all canonical functions of n or fewer variables, this gives A109455(n).
+
+The n = 10 value was computed by a full run of the independent recount (`recount/`, commit ce502c9), which also reproduced A000617(10) = 1,435,237,331,612 and A000609(10) = 4,728,660,917,276,019,846,718 exactly. The same formula applied to the released level-9 functions gives A109455(9) = 448,764,716,674, in agreement with J. Guillochon's Burnside computation.
+
+Data: release [n10-perm](https://github.com/tejaswigowda/tlf-enum/releases/tag/n10-perm) (doi:[10.5281/zenodo.25294779](https://doi.org/10.5281/zenodo.25294779)). Reproduce the total with `python3 recount/merge.py out/n10p 10`. A proof of the formula is in T. Gowda, "The threshold-function sequences: relations, new terms and independent checks" (submitted).
+
 ## License and citation
 
 Code: MIT ([`LICENSE`](LICENSE)). Data (release assets and result files): CC BY 4.0.
